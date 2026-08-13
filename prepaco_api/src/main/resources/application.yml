@@ -1,0 +1,80 @@
+# ============================================================
+#  PrePaCo API — Configuration principale
+# ============================================================
+spring:
+  application:
+    name: prepaco_api
+
+  profiles:
+    active: dev
+
+  # --- Base de données PostgreSQL ---
+  datasource:
+    url: jdbc:postgresql://localhost:5432/prepaco_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 10
+
+  # --- JPA / Hibernate ---
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+
+  # --- Jackson ---
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    default-property-inclusion: non_null
+    time-zone: UTC
+
+# --- Serveur ---
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# --- JWT ---
+jwt:
+  secret: ${JWT_SECRET:prepaco-secret-key-must-be-at-least-256-bits-long-for-hs512}
+  expiration-ms: 864000000   # 10 jours
+
+# --- Propriétés applicatives PrePaCo ---
+app:
+  # Touch (Gutouch) Mobile Money API
+  touch:
+    agency-code: ${TOUCH_AGENCY_CODE:PERIS2325}
+    login-agent: ${TOUCH_LOGIN:52690099}
+    password-agent: ${TOUCH_PASSWORD:k4gLZYYWqs}
+    url: ${TOUCH_URL:https://apidist.gutouch.net/apidist/sec/touchpayapi/PERIS2325/transaction?loginAgent=52690099&passwordAgent=k4gLZYYWqs}
+    balance-url: ${TOUCH_BALANCE_URL:https://apidist.gutouch.net/apidist/sec/PERIS2325/get_balance}
+    #url: ${TOUCH_URL:https://api.gutouch.com/dist/api/touchpayapi/v1/PERIS2325/transaction?loginAgent=52690099&passwordAgent=k4gLZYYWqs}
+    #balance-url: ${TOUCH_BALANCE_URL:https://api.gutouch.com/v1/PERIS2325/get_balance}
+    callback-url: ${TOUCH_CALLBACK_URL:http://localhost:8080/api/v1/payment/touch-callback}
+
+  # Upload de fichiers
+  upload:
+    path: ${UPLOAD_PATH:uploads}
+
+  # OneSignal Push Notifications
+  onesignal:
+    app-id: ${ONESIGNAL_APP_ID:f575d46e-5948-400d-bacd-a26806428260}
+    api-key: ${ONESIGNAL_API_KEY:YTMyNjg3ZTgtNzA4MS00Mzc4LWFmOGUtMjc0ZmM2MTdmMzI5}
+
+# --- Logging ---
+logging:
+  level:
+    root: INFO
+    com.peris.prepaco: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
